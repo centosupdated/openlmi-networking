@@ -1,8 +1,8 @@
 %global logfile %{_localstatedir}/log/openlmi-install.log
 
 Name:           openlmi-networking
-Version:        0.2.2
-Release:        7%{?dist}
+Version:        0.3.0
+Release:        3%{?dist}
 Summary:        CIM providers for network management
 
 License:        LGPLv2+
@@ -14,7 +14,7 @@ Provides:       cura-networking%{?_isa} = %{version}-%{release}
 Obsoletes:      cura-networking < 0.0.5-1
 
 BuildRequires:  cmake
-BuildRequires:  openlmi-providers-devel >= 0.4.1
+BuildRequires:  openlmi-providers-devel >= 0.5.0
 BuildRequires:  konkretcmpi-devel >= 0.9.1
 BuildRequires:  sblim-cmpi-devel
 BuildRequires:  cim-schema
@@ -25,25 +25,19 @@ BuildRequires:  libuuid-devel
 BuildRequires:  python-sphinx
 BuildRequires:  python-sphinx-theme-openlmi
 
-# Fix association between device and its bridging setting
-Patch0:         openlmi-networking-0.2.2-fix-assoc-between-device-and-bridging-setting.patch
-# Support for specifying port by name in connection
-Patch1:         openlmi-networking-0.2.2-support-for-specifying-port-by-name.patch
-# bond: Allow to change bond device name
-Patch2:         openlmi-networking-0.2.2-bond-allow-to-change-bond-device-name.patch
-# bridge/bond: make sure that the enslaved setting has unique name
-Patch3:         openlmi-networking-0.2.2-make-enslave-setting-caption-unique.patch
-# Fix IPv6Type property of LMI_IPAssignmentSettingData class for DHCPv6
-Patch4:         openlmi-networking-0.2.2-fix-ipv6type-property-of-LMI_IPAssignmentSettingData.patch
-# React to IP configuration change
-Patch5:         openlmi-networking-0.2.2-react-to-ip-configuration-change.patch
 
 # For openlmi-register-pegasus script
 Requires:       python2
 # sblim-sfcb or tog-pegasus
 Requires:       cim-server
 # Require openlmi-providers because of registration scripts
-Requires:       openlmi-providers >= 0.4.1
+Requires:       openlmi-providers >= 0.5.0
+
+# Upstream patches:
+# Fix bond deactivation
+Patch0:         openlmi-networking-0.3.0-fix-bond-deactivation.patch
+# Fix creation of network bridges
+Patch1:         openlmi-networking-0.3.0-fix-creation-of-network-bridges.patch
 
 %description
 %{name} is set of CMPI providers for network management using
@@ -63,10 +57,6 @@ BuildArch:      noarch
 %setup -q
 %patch0 -p1
 %patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
 
 
 %build
@@ -145,6 +135,18 @@ fi >> %logfile 2>&1
 
 
 %changelog
+* Wed Nov 19 2014 Radek Novacek <rnovacek@redhat.com> 0.3.0-3
+- Fix creation of network bridges
+- Resolves: rhbz#1163793
+
+* Mon Oct 06 2014 Radek Novacek <rnovacek@redhat.com> 0.3.0-2
+- Fix bonding deactivation
+- Resolves: rhbz#1148849
+
+* Thu Sep 04 2014 Radek Novacek <rnovacek@redhat.com> 0.3.0-1
+- Rebase to openlmi-networking 0.3.0
+- Resolves: rhbz#1122430
+
 * Tue Mar 11 2014 Stephen Gallagher <sgallagh@redhat.com> - 0.2.2-7
 - Related: rhbz#1065298 - Revert unrelated patches
 
